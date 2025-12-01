@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Pink Christmas Advent ✨</title>
+    <!-- Süße Schriftarten -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #fce4ec;
+        touch-action: none;
+        font-family: 'Nunito', sans-serif;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      /* Sound Button Design - Pulsiert jetzt leicht */
+      #sound-toggle {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid #f06292;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 50;
+        font-size: 24px;
+        box-shadow: 0 4px 15px rgba(240, 98, 146, 0.4);
+        transition: transform 0.2s, background 0.2s;
+        animation: pulse 3s infinite;
+      }
+      #sound-toggle:active {
+        transform: scale(0.9);
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(240, 98, 146, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 8px rgba(240, 98, 146, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(240, 98, 146, 0);
+        }
+      }
+
+      /* Das Popup (Modal) Design */
+      #modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 240, 245, 0.6);
+        backdrop-filter: blur(5px);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.5s ease;
+      }
+
+      #modal-card {
+        background: #fff;
+        width: 80%;
+        max-width: 350px;
+        padding: 40px 25px;
+        border-radius: 30px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(233, 30, 99, 0.15);
+        border: 2px solid #f8bbd0;
+        transform: scale(0.8);
+        animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        position: relative;
+      }
+
+      #modal-card::before {
+        content: '✨';
+        position: absolute;
+        top: -25px;
+        right: -10px;
+        font-size: 2.5rem;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      #modal-card::after {
+        content: '🎀';
+        position: absolute;
+        top: -25px;
+        left: -10px;
+        font-size: 2.5rem;
+        animation: float 3s ease-in-out infinite reverse;
+      }
+
+      h2 {
+        font-family: 'Dancing Script', cursive;
+        color: #d81b60;
+        font-size: 2.2rem;
+        margin: 0 0 15px 0;
+      }
+
+      p {
+        font-size: 1.15rem;
+        color: #5d4037;
+        line-height: 1.6;
+        margin-bottom: 25px;
+      }
+
+      button.close-btn {
+        background: linear-gradient(45deg, #f48fb1, #f06292);
+        color: white;
+        border: none;
+        padding: 12px 35px;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        font-family: 'Dancing Script', cursive;
+        font-weight: bold;
+        box-shadow: 0 8px 20px rgba(233, 30, 99, 0.2);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      button.close-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(233, 30, 99, 0.3);
+      }
+      button.close-btn:active {
+        transform: translateY(1px);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes popIn {
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-10px) rotate(5deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sound Toggle Button -->
+    <div id="sound-toggle" onclick="toggleSound()">🔇</div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="modal-overlay">
+      <div id="modal-card">
+        <h2 id="m-title">Türchen 1</h2>
+        <p id="m-text">Text...</p>
+        <button class="close-btn" onclick="closeModal()">Wie schön! 💕</button>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * WICHTIG: cheatMode auf 'false' setzen, damit die Logik greift!
+       * Wenn du es testen willst, setze es kurz auf 'true'.
+       */
+      const cheatMode = false;
+
+      // Texte
+      const messages = [
+        'I love you <3',
+        'Du bist meine süße',
+        'Heute erwartet dich ein Päckchen Habibti',
+        'Weißt du noch als du mir Mr.Tortuga geschenkt hast, war das erste Geschenk von dir',
+        'Dein Lächeln ist mein liebstes Geschenk',
+        'Heute schauen wir ein süßen Film',
+        'Heute ruhst du dich mal aus :)',
+        'Du süße, viel Kraft für die Arbeit',
+        'Heute ist Zeit für Kuschelsocken und Tee, mein Schatz',
+        'Du bist wundervoll, vergiss das nie',
+        'Ein Beso für dich',
+        'Heute wird gekuschelt, bis du genug hast',
+        'Heute machen wir den Serien Marathon <3',
+        'Du bist immmer in meinem Herzen, egal wie Schwer die Zeit auch sein mag',
+        'Du bist am schönsten wenn du lächelst, mein Herzchen ❤️',
+        'In shaa Allah geht es dir bald besser, mach dir keine Sorgen. Bin immer bei dir',
+        'Du bist so ein starkes Baby mi Amor <3',
+        'Ich liebe deine Augen und ich liebe deine Hände mein Herz',
+        'Wünsch dir was!',
+        'Heute schauen wir ein Film und ich bestell dir was zum Essen <3',
+        'Du bist meine hübsche Prinzessin',
+        'Ich bin so froh dich bei mir zu haben',
+        'Morgen ist es soweit!',
+        'FROHE WEIHNACHTEN HUBI, du strahlst heller als der Mond! ❤️',
+      ];
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // --- MAGISCHES AUDIO SYSTEM (Synthesizer - Sanfter) ---
+      let audioCtx = null;
+      let soundEnabled = false;
+      let musicInterval = null;
+      let musicNoteIndex = 0;
+
+      // Melodie (Langsamer & Tiefer)
+      const melody = [
+        523.25,
+        659.25,
+        783.99,
+        1046.5, // C E G C
+        0,
+        0, // Mehr Pausen
+        783.99,
+        659.25,
+        523.25,
+        0,
+        0,
+        587.33,
+        739.99,
+        880.0,
+        1174.66,
+        0,
+        0,
+        880.0,
+        739.99,
+        587.33,
+        0,
+      ];
+
+      function initAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      // Spielt eine sehr sanfte Note (Spieluhr)
+      function playMusicNote() {
+        if (!soundEnabled || !audioCtx) return;
+
+        const freq = melody[musicNoteIndex];
+        musicNoteIndex = (musicNoteIndex + 1) % melody.length;
+
+        if (freq === 0) return;
+
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine'; // Sine ist am weichsten
+        osc.frequency.setValueAtTime(freq, t);
+
+        // Sehr weicher Fade-In und Fade-Out
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.08, t + 0.2); // Noch leiser (0.08)
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 2.0); // Sehr langes Ausklingen
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 2.0);
+      }
+
+      function toggleSound() {
+        initAudio();
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById('sound-toggle');
+
+        if (soundEnabled) {
+          btn.innerText = '🎵';
+          // Langsamerer Takt (800ms)
+          if (!musicInterval) musicInterval = setInterval(playMusicNote, 800);
+        } else {
+          btn.innerText = '🔇';
+          if (musicInterval) {
+            clearInterval(musicInterval);
+            musicInterval = null;
+          }
+        }
+      }
+
+      // Sanftes Glitzern beim Öffnen
+      function playMagicChime() {
+        if (!soundEnabled || !audioCtx) return;
+
+        const t = audioCtx.currentTime;
+        // C-Dur Akkord, aber sehr hoch und sanft
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const time = t + i * 0.1; // Langsamerer Arpeggio
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, time);
+
+          gain.gain.setValueAtTime(0, time);
+          gain.gain.linearRampToValueAtTime(0.1, time + 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 1.5);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(time);
+          osc.stop(time + 1.5);
+        });
+      }
+
+      // Sanftes "Nope" Geräusch (Leises tiefes Brummen)
+      function playSoftLock() {
+        if (!soundEnabled || !audioCtx) return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(200, t); // Tiefer Ton
+        osc.frequency.linearRampToValueAtTime(150, t + 0.2);
+
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.05, t + 0.05);
+        gain.gain.linearRampToValueAtTime(0, t + 0.3);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      }
+
+      // --- GRAFIK & SCHNEE SYSTEM ---
+      let width, height;
+      let doors = [];
+      let snow = [];
+      let mouse = { x: 0, y: 0 };
+
+      // Farben (Coquette Theme - Sanfter)
+      const theme = {
+        bgTop: '#fce4ec',
+        bgBottom: '#fff0f5', // Lavender Blush
+        door: '#f48fb1',
+        ribbon: '#ad1457',
+        gold: '#d4af37',
+        text: '#fff',
+      };
+
+      function init() {
+        resize();
+        window.addEventListener('resize', resize);
+
+        ['mousedown', 'touchstart'].forEach((evt) =>
+          canvas.addEventListener(
+            evt,
+            (e) => {
+              const t = e.touches ? e.touches[0] : e;
+              updateMouse(t.clientX, t.clientY);
+              handleInput();
+              if (e.type === 'touchstart') e.preventDefault();
+            },
+            { passive: false }
+          )
+        );
+
+        ['mousemove', 'touchmove'].forEach((evt) =>
+          canvas.addEventListener(
+            evt,
+            (e) => {
+              const t = e.touches ? e.touches[0] : e;
+              updateMouse(t.clientX, t.clientY);
+              if (e.type === 'touchmove') e.preventDefault();
+            },
+            { passive: false }
+          )
+        );
+
+        createSnow(120); // Etwas weniger Schnee für Ruhe
+        requestAnimationFrame(loop);
+      }
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        createDoors();
+      }
+
+      function updateMouse(x, y) {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = x - rect.left;
+        mouse.y = y - rect.top;
+      }
+
+      function createDoors() {
+        doors = [];
+        const cols = 4;
+        const rows = 6;
+        const gap = 15;
+
+        const topMargin = 80;
+        const bottomMargin = 40; // Mehr Platz unten
+        const availableH = height - topMargin - bottomMargin;
+        const availableW = Math.min(width, 500) - 20;
+
+        let cellW = (availableW - (cols - 1) * gap) / cols;
+        let cellH = cellW;
+
+        const totalH = rows * cellH + (rows - 1) * gap;
+
+        if (totalH > availableH) {
+          cellH = (availableH - (rows - 1) * gap) / rows;
+          cellW = cellH;
+        }
+
+        const gridW = cols * cellW + (cols - 1) * gap;
+        const gridH = rows * cellH + (rows - 1) * gap;
+
+        const startX = (width - gridW) / 2;
+        const startY = topMargin + (availableH - gridH) / 2;
+
+        for (let i = 0; i < 24; i++) {
+          let col = i % cols;
+          let row = Math.floor(i / cols);
+
+          doors.push({
+            id: i + 1,
+            x: startX + col * (cellW + gap),
+            y: startY + row * (cellH + gap),
+            w: cellW,
+            h: cellH,
+            isOpen: localStorage.getItem(`door_pink_${i}`) === 'true',
+            content: messages[i],
+            shaking: 0, // Für Animation bei falschem Klick
+          });
+        }
+      }
+
+      function createSnow(count) {
+        snow = [];
+        for (let i = 0; i < count; i++) {
+          snow.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2 + 1,
+            s: Math.random() * 0.8 + 0.2, // Langsamerer Fall
+            drift: Math.random() * 1 - 0.5,
+            wobble: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+
+      function handleInput() {
+        const today = new Date();
+        const d = today.getDate();
+        const m = today.getMonth(); // 0 = Jan, 11 = Dez
+
+        doors.forEach((door) => {
+          if (
+            mouse.x > door.x &&
+            mouse.x < door.x + door.w &&
+            mouse.y > door.y &&
+            mouse.y < door.y + door.h
+          ) {
+            if (!door.isOpen) {
+              // PRÜFUNG: Ist es Dezember (11) und ist der Tag erreicht?
+              // ACHTUNG: JS Monate sind 0-basiert (11 = Dezember)
+              if (cheatMode || (m === 11 && d >= door.id)) {
+                openDoor(door);
+              } else {
+                // Zu früh!
+                playSoftLock();
+                door.shaking = 20; // Start Shake Animation
+                // Kleiner Toast Hinweis statt Alert (nicht blockierend)
+                showToast(`Psst! Erst am ${door.id}. Dezember öffnen! 🤫`);
+              }
+            } else {
+              // Bereits offen
+              showModal(door.id, door.content);
+            }
+          }
+        });
+      }
+
+      function openDoor(door) {
+        playMagicChime();
+        door.isOpen = true;
+        localStorage.setItem(`door_pink_${door.id - 1}`, 'true');
+        showModal(door.id, door.content);
+      }
+
+      // Kleiner nicht-nerviger Hinweis
+      function showToast(msg) {
+        const existing = document.getElementById('toast-msg');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'toast-msg';
+        toast.innerText = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '30px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.background = 'rgba(173, 20, 87, 0.9)';
+        toast.style.color = 'white';
+        toast.style.padding = '10px 20px';
+        toast.style.borderRadius = '20px';
+        toast.style.fontFamily = "'Nunito', sans-serif";
+        toast.style.zIndex = 200;
+        toast.style.animation = 'fadeIn 0.3s';
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = 0;
+          setTimeout(() => toast.remove(), 500);
+        }, 2000);
+      }
+
+      function drawBow(x, y, w) {
+        const cx = x + w / 2;
+        const cy = y + 5;
+        const size = w * 0.4;
+
+        ctx.fillStyle = theme.ribbon;
+        ctx.beginPath();
+        ctx.ellipse(
+          cx - size / 2,
+          cy,
+          size / 2,
+          size / 3,
+          -0.2,
+          0,
+          Math.PI * 2
+        );
+        ctx.ellipse(cx + size / 2, cy, size / 2, size / 3, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#880e4f';
+        ctx.beginPath();
+        ctx.arc(cx, cy, size / 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Hintergrund
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, theme.bgTop);
+        grad.addColorStop(1, theme.bgBottom);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Titel
+        ctx.fillStyle = theme.ribbon;
+        ctx.font = "bold 35px 'Dancing Script'";
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.shadowBlur = 10;
+        ctx.fillText('Christmas Calendar 🎀', width / 2, 50);
+        ctx.shadowBlur = 0;
+
+        // Schnee zeichnen
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        snow.forEach((p) => {
+          p.y += p.s;
+          p.x += Math.sin(p.wobble) * 0.3; // Weniger wackeln
+          p.wobble += 0.02;
+
+          if (p.y > height) {
+            p.y = -10;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 10) p.x = -10;
+          if (p.x < -10) p.x = width + 10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Türchen zeichnen
+        doors.forEach((door) => {
+          // Shake Logic
+          let shakeX = 0;
+          if (door.shaking > 0) {
+            shakeX = Math.sin(door.shaking) * 5;
+            door.shaking--;
+          }
+
+          const dx = door.x + shakeX;
+          const dy = door.y;
+
+          // Schatten
+          ctx.fillStyle = 'rgba(136, 14, 79, 0.1)';
+          ctx.fillRect(dx + 4, dy + 6, door.w, door.h);
+
+          if (door.isOpen) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.fillRect(dx, dy, door.w, door.h);
+
+            ctx.strokeStyle = '#f8bbd0';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(dx + 3, dy + 3, door.w - 6, door.h - 6);
+
+            ctx.fillStyle = '#f48fb1';
+            ctx.font = 'bold ' + door.h * 0.4 + "px 'Nunito'";
+            ctx.fillText(door.id, dx + door.w / 2, dy + door.h / 2);
+          } else {
+            // Geschlossene Tür (Weicherer Verlauf)
+            const doorGrad = ctx.createLinearGradient(dx, dy, dx, dy + door.h);
+            doorGrad.addColorStop(0, '#fce4ec');
+            doorGrad.addColorStop(1, '#f48fb1');
+            ctx.fillStyle = doorGrad;
+
+            ctx.beginPath();
+            ctx.roundRect(dx, dy, door.w, door.h, 10);
+            ctx.fill();
+
+            ctx.strokeStyle = theme.gold;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            drawBow(dx, dy, door.w);
+
+            // Zahl
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold ' + door.h * 0.4 + "px 'Dancing Script'";
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(173, 20, 87, 0.3)';
+            ctx.shadowBlur = 4;
+            ctx.fillText(door.id, dx + door.w / 2, dy + door.h / 2 + 5);
+            ctx.shadowBlur = 0;
+          }
+        });
+
+        requestAnimationFrame(loop);
+      }
+
+      const modalOverlay = document.getElementById('modal-overlay');
+      const mTitle = document.getElementById('m-title');
+      const mText = document.getElementById('m-text');
+
+      function showModal(id, text) {
+        mTitle.innerText = `Türchen ${id} 🌸`;
+        mText.innerText = text;
+        modalOverlay.style.display = 'flex';
+      }
+
+      window.closeModal = function () {
+        modalOverlay.style.display = 'none';
+      };
+
+      init();
+    </script>
+  </body>
+</html>
